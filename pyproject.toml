@@ -1,0 +1,157 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "browser-agent-teams"
+version = "0.1.0"
+description = "Multi-agent AI framework with browser automation and code execution capabilities"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+authors = [{ name = "BrowserAgentTeams Contributors" }]
+keywords = ["ai", "agents", "browser-automation", "llm", "multi-agent"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "litellm>=1.60.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "python-socketio>=5.11.4",
+    "structlog>=24.4.0",
+    "click>=8.1.8",
+    "toml>=0.10.2",
+    "python-dotenv>=1.0.1",
+    "tenacity>=8.5.0",
+    "docker>=7.1.0",
+    "playwright>=1.48.0",
+    "browsergym-core>=0.13.0",
+    "html2text>=2024.2.26",
+    "jinja2>=3.1.4",
+    "python-multipart>=0.0.18",
+    "boto3>=1.35.0",
+    "pygithub>=2.5.0",
+    "tavily-python>=0.5.0",
+    "grep-ast>=0.3.3",
+    "tree-sitter>=0.24.0",
+    "bashlex>=0.18",
+    "whatthepatch>=1.0.6",
+    "pexpect>=4.9.0",
+    "rich>=13.9.0",
+    "httpx>=0.28.0",
+    "anyio>=4.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.9.10",
+    "mypy>=1.15.0",
+    "pre-commit>=4.1.0",
+    "types-toml>=0.10.8",
+    "boto3-stubs[s3]>=1.35.0",
+]
+test = [
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-timeout>=2.3.0",
+    "pytest-xdist>=3.6.0",
+    "pytest-mock>=3.14.0",
+    "httpx>=0.28.0",
+    "anyio[trio]>=4.7.0",
+    "respx>=0.22.0",
+]
+
+[project.scripts]
+bat = "browser_agent_teams.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/browser_agent_teams"]
+
+[tool.ruff]
+line-length = 79
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RUF"]
+ignore = ["E501", "B008", "N818"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["browser_agent_teams"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+mypy_path = "src"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = [
+    "browsergym.*",
+    "litellm.*",
+    "docker.*",
+    "pexpect.*",
+    "bashlex.*",
+    "whatthepatch.*",
+    "grep_ast.*",
+    "tree_sitter.*",
+    "tavily.*",
+    "pygithub.*",
+    "socketio.*",
+    "boto3.*",
+    "botocore.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "--strict-markers -v"
+markers = [
+    "integration: requires external services (docker, network)",
+    "e2e: end-to-end tests requiring full stack",
+    "slow: tests that take more than 10 seconds",
+]
+
+[tool.coverage.run]
+source = ["src/browser_agent_teams"]
+omit = [
+    "tests/*",
+    "examples/*",
+    # Requires running Docker daemon — excluded from unit coverage
+    "src/browser_agent_teams/runtime/docker_rt.py",
+    # Requires Playwright browser install — excluded from unit coverage
+    "src/browser_agent_teams/runtime/browser/driver.py",
+    "src/browser_agent_teams/runtime/browser/__init__.py",
+    # Requires AWS credentials — excluded from unit coverage
+    "src/browser_agent_teams/storage/s3.py",
+    # CLI is an integration surface — covered by manual testing
+    "src/browser_agent_teams/cli.py",
+    # WebSocket handler — covered by integration tests
+    "src/browser_agent_teams/server/websocket.py",
+]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "@abstractmethod",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "except Exception:",
+]
