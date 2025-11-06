@@ -1,0 +1,38 @@
+# BrowserAgentTeams example configuration
+# Copy to bat.toml and customise.
+
+[llm]
+model = "gpt-4o"
+# api_key = "sk-..."    # Or set BAT_LLM_API_KEY env var
+temperature = 0.0
+timeout = 120
+# disable_vision = false
+# prompt_caching = false
+
+[agent]
+# CodeExecutor | WebNavigator | Coordinator
+default_agent = "CodeExecutor"
+enable_browser = true
+enable_jupyter = true
+max_iterations = 100
+max_budget_usd = 0.0             # 0 = unlimited
+# noop | window | summarize
+condensation_strategy = "window"
+condensation_window = 40
+
+[runtime]
+backend = "local"  # local | docker
+
+[runtime.sandbox]
+container_image = "nikolaik/python-nodejs:python3.12-nodejs22"
+execution_timeout = 120
+use_host_network = false
+
+[storage]
+backend = "filesystem"  # memory | filesystem | s3
+root_path = "~/.bat/sessions"
+
+# [storage]
+# backend = "s3"
+# s3_bucket = "my-bucket"
+# s3_prefix = "bat-sessions/"
